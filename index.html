@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Catch Giriş</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Catch Giriş">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.ekran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}
+.ekran.acik{display:flex}
+.logo{width:56vw;max-width:240px;height:auto;display:block}
+.alt{font:500 12px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;letter-spacing:.3em;color:#aaa;margin-top:14px;padding-left:.3em;text-transform:uppercase}
+.imza{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:10px;line-height:1.6;color:#777;letter-spacing:.15em;text-transform:uppercase}
+.imza b{display:block;color:#bbb;letter-spacing:0;text-transform:none;font-size:12px;font-weight:600}
+#acilis{background:#111;z-index:5;display:flex;transition:opacity .35s}
+#acilis.gizle{opacity:0;pointer-events:none}
+#ana{background:#111;color:#fff}
+#merhaba{margin:34px 0 0;font-size:15px;color:#ccc;min-height:20px;text-align:center}
+#btnOkut{margin-top:26px;width:190px;height:190px;border-radius:50%;border:0;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:700 17px/1.2 -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 0 0 10px rgba(255,255,255,.08),0 0 0 22px rgba(255,255,255,.04);cursor:pointer}
+#btnOkut:active{transform:scale(.97)}
+#btnOkut svg{width:58px;height:58px}
+.ipucu{margin-top:30px;font-size:13px;color:#999;text-align:center;max-width:280px;line-height:1.5}
+#tarayici{background:#000;padding:0}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cerceve{position:absolute;left:50%;top:46%;width:68vw;max-width:300px;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:22px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);outline:3px solid #fff}
+.ustyazi{position:absolute;left:0;right:0;top:calc(28px + env(safe-area-inset-top));text-align:center;color:#fff;font-size:16px;font-weight:600;padding:0 20px}
+#taramaMesaj{position:absolute;left:20px;right:20px;top:calc(46% + 39vw);max-width:none;text-align:center;color:#ffd9d6;font-size:14px;min-height:20px}
+.altbar{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.btn2{border:0;border-radius:12px;padding:13px 26px;font:600 15px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:rgba(255,255,255,.92);color:#111;cursor:pointer}
+#kayit{background:#f3f4f6;padding:0;justify-content:flex-start}
+#ustbar{width:100%;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#111}
+#ustbar img{height:26px;width:auto}
+#btnKapat{border:0;background:#fff;color:#111;border-radius:10px;padding:9px 16px;font:600 14px -apple-system,Segoe UI,Roboto,Arial,sans-serif;cursor:pointer}
+#cerceveKayit{flex:1 1 auto;width:100%;border:0;background:#f3f4f6}
+.hata{color:#ffb4ab}
+</style>
+</head>
+<body>
+
+<div id="acilis" class="ekran acik">
+  <img class="logo" src="catch-beyaz.svg" alt="Catch.">
+  <div class="alt">Giriş · Çıkış</div>
+  <div class="imza">Geliştiren<b>Nurullah Mucık</b></div>
+</div>
+
+<div id="ana" class="ekran">
+  <img class="logo" src="catch-beyaz.svg" alt="Catch.">
+  <div class="alt">Giriş · Çıkış</div>
+  <div id="merhaba"></div>
+  <button id="btnOkut" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><path d="M13 13h4v4"/></svg>
+    QR Kodu Okut
+  </button>
+  <div class="ipucu" id="ipucu">Kapıdaki QR kodu okut, girişin veya çıkışın otomatik kaydedilsin.</div>
+  <div class="imza">Geliştiren<b>Nurullah Mucık</b></div>
+</div>
+
+<div id="tarayici" class="ekran">
+  <video id="video" playsinline muted autoplay></video>
+  <div class="cerceve"></div>
+  <div class="ustyazi">Kapıdaki QR kodu çerçeveye getir</div>
+  <div id="taramaMesaj"></div>
+  <div class="altbar"><button class="btn2" id="btnIptal" type="button">Vazgeç</button></div>
+</div>
+
+<div id="kayit" class="ekran">
+  <div id="ustbar"><img src="catch-beyaz.svg" alt="Catch."><button id="btnKapat" type="button">Tamam</button></div>
+  <iframe id="cerceveKayit" title="Catch Giriş Çıkış" allow="geolocation"></iframe>
+</div>
+
+<script>
+var ADRES='https://script.google.com/macros/s/AKfycbz5Zb9mmLd3gWqzuvHfqweeuD_3ELcu9YVBv7LwJuJtpbDwVmJgvHySiyScXNXydNMZhQ/exec';
+var KIMLIK='AKfycbz5Zb9mmLd3gWqzuvHfqweeuD_3ELcu9YVBv7LwJuJtpbDwVmJgvHySiyScXNXydNMZhQ';
+var JSQR='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+var $=function(i){return document.getElementById(i)};
+function al(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function yaz(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+function goster(id){['ana','tarayici','kayit'].forEach(function(e){$(e).classList.toggle('acik',e===id)})}
+function merhaba(){var a=al('catchAd');$('merhaba').textContent=a?('Merhaba, '+a.split(' ')[0]):''}
+
+/* Kayıt sayfasından gelen telefon anahtarı */
+window.addEventListener('message',function(e){
+  if(!/(^|\.)googleusercontent\.com$|(^|\.)google\.com$/.test(new URL(e.origin).hostname))return;
+  var d=e.data||{};
+  if('catchToken' in d)yaz('catchToken',d.catchToken);
+  if(d.catchAd)yaz('catchAd',d.catchAd);
+  if('catchToken' in d&&!d.catchToken)yaz('catchAd',null);
+  merhaba();
+});
+
+/* ---- Tarayıcı ---- */
+var akis=null,dongu=null,dedektor=null,tuval=null,jsqrYuk=null;
+function jsqrYukle(){
+  if(window.jsQR)return Promise.resolve();
+  if(!jsqrYuk)jsqrYuk=new Promise(function(res,rej){var s=document.createElement('script');s.src=JSQR;s.onload=res;s.onerror=function(){jsqrYuk=null;rej()};document.head.appendChild(s)});
+  return jsqrYuk;
+}
+function durdur(){
+  if(dongu){cancelAnimationFrame(dongu);dongu=null}
+  if(akis){akis.getTracks().forEach(function(t){t.stop()});akis=null}
+  $('video').srcObject=null;
+}
+async function okutBasla(){
+  $('taramaMesaj').textContent='';
+  goster('tarayici');
+  try{
+    if('BarcodeDetector' in window){try{dedektor=new BarcodeDetector({formats:['qr_code']})}catch(e){dedektor=null}}
+    if(!dedektor)await jsqrYukle();
+    akis=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    var v=$('video');v.srcObject=akis;await v.play();
+    tara();
+  }catch(e){
+    durdur();goster('ana');
+    var m=(e&&e.name==='NotAllowedError')?'Kamera izni verilmedi. Telefon ayarlarından bu uygulamaya kamera izni ver ve tekrar dene.':'Kamera açılamadı. İnternet bağlantını kontrol edip tekrar dene.';
+    $('ipucu').innerHTML='<span class="hata"></span>';$('ipucu').firstChild.textContent=m;
+  }
+}
+function tara(){
+  var v=$('video');
+  dongu=requestAnimationFrame(async function adim(){
+    if(!akis)return;
+    var metin=null;
+    try{
+      if(v.readyState>=2){
+        if(dedektor){var b=await dedektor.detect(v);if(b&&b.length)metin=b[0].rawValue}
+        else{
+          tuval=tuval||document.createElement('canvas');
+          var w=v.videoWidth,h=v.videoHeight,o=Math.min(1,640/Math.max(w,h));
+          tuval.width=Math.round(w*o);tuval.height=Math.round(h*o);
+          var c=tuval.getContext('2d',{willReadFrequently:true});c.drawImage(v,0,0,tuval.width,tuval.height);
+          var r=window.jsQR(c.getImageData(0,0,tuval.width,tuval.height).data,tuval.width,tuval.height,{inversionAttempts:'dontInvert'});
+          if(r)metin=r.data;
+        }
+      }
+    }catch(e){}
+    if(!akis)return;
+    if(metin){
+      if(metin.indexOf(KIMLIK)>=0){durdur();if(navigator.vibrate)navigator.vibrate(60);kaydet();return}
+      $('taramaMesaj').textContent='Bu, Catch giriş QR kodu değil.';
+    }
+    dongu=requestAnimationFrame(adim);
+  });
+}
+function kaydet(){
+  var t=al('catchToken');
+  $('cerceveKayit').src=ADRES+(t?('?t='+encodeURIComponent(t)):'');
+  goster('kayit');
+}
+function anaya(){
+  $('cerceveKayit').src='about:blank';
+  $('ipucu').textContent='Kapıdaki QR kodu okut, girişin veya çıkışın otomatik kaydedilsin.';
+  merhaba();goster('ana');
+}
+$('btnOkut').onclick=okutBasla;
+$('btnIptal').onclick=function(){durdur();anaya()};
+$('btnKapat').onclick=anaya;
+document.addEventListener('visibilitychange',function(){if(document.hidden&&akis){durdur();anaya()}});
+
+merhaba();goster('ana');
+setTimeout(function(){$('acilis').classList.add('gizle')},1100);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
