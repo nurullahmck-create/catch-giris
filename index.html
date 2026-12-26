@@ -62,8 +62,9 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:-appl
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><path d="M13 13h4v4"/></svg>
     QR Kodu Okut
   </button>
+  <input type="file" id="foto" accept="image/*" capture="environment" hidden>
   <button id="btnVardiya" type="button" class="btn-vardiya">Vardiyamı gör</button>
-  <div class="ipucu" id="ipucu">Kapıdaki QR kodu okut, girişin veya çıkışın otomatik kaydedilsin.</div>
+  <div class="ipucu" id="ipucu">Butona bas, kamera açılınca kapıdaki QR kodun fotoğrafını çek. Giriş veya çıkışın otomatik kaydedilir.</div>
   <div class="imza">Geliştiren<b>Nurullah Mucık</b></div>
 </div>
 
@@ -153,17 +154,45 @@ function tara(){
     dongu=requestAnimationFrame(adim);
   });
 }
+/* Konumu uygulama kendisi alır: izin bu uygulamaya bir kez verilir */
+function konumAl(cb){
+  if(!navigator.geolocation)return cb(null);
+  var bitti=false;var son=function(k){if(!bitti){bitti=true;cb(k)}};
+  setTimeout(function(){son(null)},13000);
+  navigator.geolocation.getCurrentPosition(function(p){son({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy})},function(){son(null)},{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+}
 function kaydet(){
   var t=al('catchToken');
-  $('cerceveKayit').src=ADRES+(t?('?t='+encodeURIComponent(t)):'');
-  goster('kayit');
+  $('ipucu').textContent='Konum alınıyor…';
+  konumAl(function(k){
+    var q=[];if(t)q.push('t='+encodeURIComponent(t));
+    if(k)q.push('la='+k.lat,'lo='+k.lng,'ac='+Math.round(k.acc||50),'kz='+Date.now());
+    $('cerceveKayit').src=ADRES+(q.length?'?'+q.join('&'):'');
+    goster('kayit');
+  });
+}
+/* QR: telefonun kendi kamerasıyla fotoğraf (kamera izni sorulmaz) */
+function hataYaz(m){$('ipucu').innerHTML='<span class="hata"></span>';$('ipucu').firstChild.textContent=m;}
+async function fotoOku(f){
+  $('ipucu').textContent='QR kod okunuyor…';
+  try{
+    await jsqrYukle();
+    var bm=await createImageBitmap(f);
+    var o=Math.min(1,1600/Math.max(bm.width,bm.height));
+    var c=document.createElement('canvas');c.width=Math.round(bm.width*o);c.height=Math.round(bm.height*o);
+    var x=c.getContext('2d');x.drawImage(bm,0,0,c.width,c.height);
+    var r=window.jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'});
+    if(r&&r.data.indexOf(KIMLIK)>=0){if(navigator.vibrate)navigator.vibrate(60);kaydet();}
+    else hataYaz(r?'Bu, Catch giriş QR kodu değil.':'QR kod okunamadı. Kodu yakından ve net çekip tekrar dene.');
+  }catch(e){hataYaz('Fotoğraf işlenemedi, tekrar dene.');}
 }
 function anaya(){
   $('cerceveKayit').src='about:blank';
-  $('ipucu').textContent='Kapıdaki QR kodu okut, girişin veya çıkışın otomatik kaydedilsin.';
+  $('ipucu').textContent='Butona bas, kamera açılınca kapıdaki QR kodun fotoğrafını çek. Giriş veya çıkışın otomatik kaydedilir.';
   merhaba();goster('ana');
 }
-$('btnOkut').onclick=okutBasla;
+$('btnOkut').onclick=function(){$('foto').value='';$('foto').click()};
+$('foto').onchange=function(){var f=this.files&&this.files[0];if(f)fotoOku(f)};
 $('btnVardiya').onclick=function(){var t=al('catchToken');if(!t){$('ipucu').textContent='Vardiyanı görmek için önce kapıdaki QR kodu bir kez okut.';return}$('cerceveKayit').src=ADRES+'?g=vardiya&t='+encodeURIComponent(t);goster('kayit')};
 $('btnIptal').onclick=function(){durdur();anaya()};
 $('btnKapat').onclick=anaya;
