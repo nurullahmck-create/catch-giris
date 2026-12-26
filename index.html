@@ -64,7 +64,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:-appl
   </button>
   <input type="file" id="foto" accept="image/*" capture="environment" hidden>
   <button id="btnVardiya" type="button" class="btn-vardiya">Vardiyamı gör</button>
-  <div class="ipucu" id="ipucu">Butona bas, kamera açılınca kapıdaki QR kodun fotoğrafını çek. Giriş veya çıkışın otomatik kaydedilir.</div>
+  <div class="ipucu" id="ipucu">Butona bas ve kamerayı kapıdaki QR koda tut. Giriş veya çıkışın otomatik kaydedilir.</div>
   <div class="imza">Geliştiren<b>Nurullah Mucık</b></div>
 </div>
 
@@ -124,6 +124,7 @@ async function okutBasla(){
     tara();
   }catch(e){
     durdur();goster('ana');
+    if(e&&e.name==='NotAllowedError'){$('foto').value='';$('foto').click();return}
     var m=(e&&e.name==='NotAllowedError')?'Kamera izni verilmedi. Telefon ayarlarından bu uygulamaya kamera izni ver ve tekrar dene.':'Kamera açılamadı. İnternet bağlantını kontrol edip tekrar dene.';
     $('ipucu').innerHTML='<span class="hata"></span>';$('ipucu').firstChild.textContent=m;
   }
@@ -188,10 +189,10 @@ async function fotoOku(f){
 }
 function anaya(){
   $('cerceveKayit').src='about:blank';
-  $('ipucu').textContent='Butona bas, kamera açılınca kapıdaki QR kodun fotoğrafını çek. Giriş veya çıkışın otomatik kaydedilir.';
+  $('ipucu').textContent='Butona bas ve kamerayı kapıdaki QR koda tut. Giriş veya çıkışın otomatik kaydedilir.';
   merhaba();goster('ana');
 }
-$('btnOkut').onclick=function(){$('foto').value='';$('foto').click()};
+$('btnOkut').onclick=okutBasla;
 $('foto').onchange=function(){var f=this.files&&this.files[0];if(f)fotoOku(f)};
 $('btnVardiya').onclick=function(){var t=al('catchToken');if(!t){$('ipucu').textContent='Vardiyanı görmek için önce kapıdaki QR kodu bir kez okut.';return}$('cerceveKayit').src=ADRES+'?g=vardiya&t='+encodeURIComponent(t);goster('kayit')};
 $('btnIptal').onclick=function(){durdur();anaya()};
